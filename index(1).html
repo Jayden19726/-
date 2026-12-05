@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제이든 퀴즈</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #090909;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    background: #151515;
+    border: 1px solid #303030;
+    border-radius: 22px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: 0 15px 50px #000;
+}
+
+.logo { font-size: 45px; margin-bottom: 12px; }
+h1 { font-size: 29px; margin: 10px 0; }
+p { color: #999; line-height: 1.6; }
+
+.progress {
+    background: #292929;
+    height: 7px;
+    border-radius: 20px;
+    margin: 25px 0;
+    overflow: hidden;
+}
+.progress-bar {
+    background: #ff3434;
+    height: 100%;
+    width: 10%;
+    transition: .3s;
+}
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 25px 0;
+}
+select, input {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #383838;
+    background: #222;
+    color: white;
+    font-size: 17px;
+    outline: none;
+    margin-bottom: 15px;
+}
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #ff3434;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+}
+button:active { transform: scale(.97); }
+.hidden { display: none !important; }
+.small { font-size: 12px; color: #666; margin-top: 25px; }
+
+/* 영상 화면: 화면 비율과 관계없이 강제로 전체 화면 채우기 */
+#videoScreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: black;
+    z-index: 9999;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+#videoScreen video {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    background: black;
+}
+#videoScreen h1,
+#videoScreen p { display: none; }
+
+#finalScreen h1 { color: #ff4242; font-size: 30px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="startScreen">
+        <div class="logo">🍎</div>
+        <h1>제이든 퀴즈</h1>
+        <p>과연 당신은 제이든에 대해<br>얼마나 잘 알고 있을까요?</p>
+        <h2>총 10문제</h2>
+        <p>모든 문제를 맞혀보세요!</p>
+        <button onclick="startQuiz()">퀴즈 시작하기 →</button>
+        <div class="small">JAYDEN QUIZ © 2026</div>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+        <p id="count">QUESTION 1 / 10</p>
+        <div class="progress"><div class="progress-bar" id="bar"></div></div>
+        <div class="question" id="question">제이든의 생일은 언제인가요?</div>
+
+        <div id="monthArea">
+            <select id="month">
+                <option value="">월을 선택하세요</option>
+                <option>1월</option><option>2월</option>
+                <option>3월</option><option>4월</option>
+                <option>5월</option><option>6월</option>
+                <option>7월</option><option>8월</option>
+                <option>9월</option><option>10월</option>
+                <option>11월</option><option>12월</option>
+            </select>
+        </div>
+
+        <div id="dateArea" class="hidden">
+            <input id="date" type="number" min="1" max="31"
+                   inputmode="numeric" placeholder="생일 날짜를 입력하세요">
+        </div>
+
+        <button onclick="nextQuestion()">다음 →</button>
+        <div class="small">제이든을 얼마나 알고 있나요? 🤓</div>
+    </div>
+
+    <div id="videoScreen" class="hidden">
+        <video id="prankVideo" controls playsinline>
+            <source src="video.mp4" type="video/mp4">
+            동영상을 재생할 수 없습니다.
+        </video>
+    </div>
+
+    <div id="finalScreen" class="hidden">
+        <div class="logo">🤡</div>
+        <h1>사실 구라입니다.</h1>
+        <p>ㅋㅋㅋㅋㅋㅋㅋㅋ</p>
+        <h2>감사합니다 🤓🖕</h2>
+        <p>제이든 퀴즈에 참여해 주셔서 감사합니다.</p>
+        <button onclick="location.reload()">다시 하기</button>
+    </div>
+</div>
+
+<script>
+let step = 1;
+
+function startQuiz() {
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+}
+
+function nextQuestion() {
+    if (step === 1) {
+        const month = document.getElementById("month").value;
+        if (!month) {
+            alert("월을 선택해주세요!");
+            return;
+        }
+
+        step = 2;
+        document.getElementById("count").innerText = "QUESTION 2 / 10";
+        document.getElementById("bar").style.width = "20%";
+        document.getElementById("question").innerText =
+            "그럼 제이든의 생일은 몇 일인가요?";
+        document.getElementById("monthArea").classList.add("hidden");
+        document.getElementById("dateArea").classList.remove("hidden");
+    } else if (step === 2) {
+        const date = Number(document.getElementById("date").value);
+        if (!Number.isInteger(date) || date < 1 || date > 31) {
+            alert("1~31 사이의 숫자를 입력해주세요!");
+            return;
+        }
+
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("videoScreen").classList.remove("hidden");
+
+        const video = document.getElementById("prankVideo");
+        video.play().catch(() => {});
+
+        setTimeout(() => {
+            document.getElementById("videoScreen").classList.add("hidden");
+            document.getElementById("finalScreen").classList.remove("hidden");
+            video.pause();
+        }, 3000);
+    }
+}
+</script>
+</body>
+</html>
